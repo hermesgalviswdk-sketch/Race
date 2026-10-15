@@ -4,9 +4,7 @@ import {
   selectLandmarks,
 } from '@/state/selectors/raceSelectors';
 import { contentEs } from '@/config/content/es';
-import { Card } from '@/components/ui/Card';
-import { Badge } from '@/components/ui/Badge';
-import { Button } from '@/components/ui/Button';
+import mascotImg from '@/assets/images/mascot.png';
 
 export interface WorldComparisonScreenProps {
   onBackToTrack: () => void;
@@ -20,150 +18,199 @@ export function WorldComparisonScreen({
   const { km } = useRaceStore(selectDistanceResult);
   const landmarks = useRaceStore(selectLandmarks);
 
+  const marianasPercent = Math.min(100, Math.round((km / 110) * 100));
+
   return (
-    <div className="mx-auto flex w-full max-w-lg flex-col gap-5 p-4 pb-20">
-      {/* Encabezado de la Pantalla */}
+    <div className="mx-auto flex w-full max-w-lg flex-col gap-4 p-4 pb-24">
+      {/* Botón superior de retroceso */}
       <div className="flex items-center justify-between">
-        <div className="flex items-center gap-2">
-          <Badge variant="accent" size="sm">
-            {contentEs.world.tag}
-          </Badge>
-          <Badge variant="primary" size="sm">
-            {contentEs.world.percentileBadge}
-          </Badge>
-        </div>
-        <Button variant="ghost" size="sm" onClick={onBackToTrack}>
-          ← Pista
-        </Button>
+        <button
+          type="button"
+          onClick={onBackToTrack}
+          className="flex items-center gap-1 text-xs font-bold text-text-muted hover:text-white cursor-pointer"
+        >
+          <span className="material-symbols-outlined text-[18px]">arrow_back</span>
+          <span>Pista</span>
+        </button>
+        <span className="text-[10px] font-extrabold uppercase tracking-wider text-text-muted">
+          Telemetría Comparativa
+        </span>
       </div>
 
-      {/* Hero Card: Kilometraje Total */}
-      <Card variant="surfaceHigh" className="p-6 border-primary/30 text-center shadow-xl">
-        <div className="text-xs font-bold text-text-muted uppercase">
-          {contentEs.world.headline}
-        </div>
-        <div className="my-2 flex items-baseline justify-center gap-1.5">
-          <span className="text-5xl font-black text-primary font-mono tabular-nums">
-            {km.toFixed(1)}
-          </span>
-          <span className="text-xl font-black text-text-muted">
-            {contentEs.world.kmSuffix}
-          </span>
-        </div>
-        <p className="text-xs text-text-muted">
-          Equivalencias balísticas calculadas frente a maravillas geográficas del planeta.
-        </p>
-      </Card>
+      {/* 1. Status & Milestone Hero Card (Stitch Design) */}
+      <div className="relative overflow-hidden rounded-2xl bg-surface-high p-4 shadow-2xl border border-border/60">
+        {/* Glow & Ambient Badge */}
+        <div className="absolute -top-10 -right-10 w-36 h-36 bg-primary/10 rounded-full blur-2xl pointer-events-none" />
 
-      {/* Comparaciones de Ratio (Everest, Canal de la Mancha, Maratón) */}
-      <div className="flex flex-col gap-3">
-        <h2 className="text-xs font-black uppercase text-text-muted tracking-wider">
-          Comparaciones Físicas
-        </h2>
+        <div className="flex items-center justify-between gap-2 mb-3">
+          <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-secondary text-primary-text text-[10px] font-black uppercase tracking-wider">
+            <span className="material-symbols-outlined text-[14px]">sync</span>
+            {contentEs.world.tag}
+          </span>
+          <span className="text-[10px] font-black uppercase tracking-wider text-accent bg-background px-2.5 py-1 rounded-lg border border-border/40">
+            {contentEs.world.percentileBadge}
+          </span>
+        </div>
 
-        <div className="grid grid-cols-1 gap-2.5">
+        <div className="flex items-end justify-between gap-3 mb-4">
+          <div className="flex flex-col">
+            <p className="text-xs text-text-muted">{contentEs.world.headline}</p>
+            <div className="flex items-baseline gap-2">
+              <span className="font-display text-5xl font-black text-primary tracking-tight tabular-nums">
+                {km.toFixed(1)}
+              </span>
+              <span className="font-display text-base font-extrabold text-white">
+                {contentEs.world.kmSuffix}
+              </span>
+            </div>
+          </div>
+
+          <div className="w-14 h-14 rounded-full bg-surface flex items-center justify-center shadow-lg relative border border-border/60 p-1 shrink-0">
+            <img
+              src={mascotImg}
+              alt="Gallo Campeón"
+              className="w-full h-full object-contain"
+            />
+            <div className="absolute -bottom-1 -right-1 w-5 h-5 rounded-full bg-accent text-primary-text flex items-center justify-center text-[10px] font-bold">
+              🔥
+            </div>
+          </div>
+        </div>
+
+        {/* Equivalence Bento Grid (Stitch Design) */}
+        <div className="grid grid-cols-1 gap-2">
           {landmarks.ratios.map(({ landmark, times }) => {
             const comparisonKey = landmark.id as keyof typeof contentEs.world.comparisons;
             const textDef = contentEs.world.comparisons[comparisonKey];
+            const iconEmoji =
+              landmark.id === 'everest' ? '🏔️' : landmark.id === 'channel' ? '🏊‍♂️' : '🏃';
 
             return (
-              <Card
+              <div
                 key={landmark.id}
-                className="p-4 flex items-center justify-between border-border/80 bg-surface hover:border-primary/50 transition-colors"
+                className="flex items-center justify-between p-3 rounded-xl bg-surface hover:bg-surface-high transition-colors border border-border/40 shadow-sm"
               >
-                <div className="flex items-center gap-3">
-                  <span className="text-2xl">
-                    {landmark.id === 'everest' ? '🏔️' : landmark.id === 'channel' ? '🏊' : '🏃'}
-                  </span>
-                  <div>
-                    <div className="text-xs font-black text-text-main">
+                <div className="flex items-center gap-3 min-w-0">
+                  <div className="w-9 h-9 rounded-lg bg-surface-high flex items-center justify-center shrink-0 text-xl border border-border/40">
+                    {iconEmoji}
+                  </div>
+                  <div className="flex flex-col min-w-0">
+                    <span className="font-display text-xs font-bold text-white truncate">
                       {textDef ? textDef.title : landmark.name}
-                    </div>
-                    <div className="text-xs text-primary font-bold">
+                    </span>
+                    <span className="text-[11px] text-text-muted">
                       {textDef ? textDef.action(times) : `${times.toFixed(1)} veces`}
-                    </div>
+                    </span>
                   </div>
                 </div>
-
-                <Badge variant={times >= 1 ? 'accent' : 'outline'} size="sm">
+                <span className="text-[10px] font-black uppercase px-2 py-0.5 rounded bg-background text-accent border border-accent/20 shrink-0">
                   {textDef ? textDef.badge : `${times.toFixed(1)}x`}
-                </Badge>
-              </Card>
+                </span>
+              </div>
             );
           })}
         </div>
       </div>
 
-      {/* Odisea Cósmica: Hitos de Umbral (Muralla China, Fosa, Luna) */}
-      <Card className="p-5 flex flex-col gap-3 border-secondary/30 bg-surfaceHigh/60">
+      {/* 2. Comic Global Scale Tracker (Interactive Visual Map from Stitch) */}
+      <div className="rounded-2xl bg-surface p-4 shadow-xl flex flex-col gap-3 border border-border/60">
         <div className="flex items-center justify-between">
-          <div>
-            <h3 className="text-sm font-black text-secondary uppercase">
+          <div className="flex items-center gap-2">
+            <span className="material-symbols-outlined text-primary text-[22px]">rocket_launch</span>
+            <span className="font-display text-sm font-extrabold text-white">
               {contentEs.world.cosmicOdysseyTitle}
-            </h3>
-            <p className="text-[11px] text-text-muted">
-              {contentEs.world.cosmicOdysseySubtitle}
-            </p>
+            </span>
           </div>
-          <span className="text-2xl">🚀</span>
+          <span className="text-[10px] font-bold text-text-muted bg-surface-high px-2.5 py-1 rounded-full border border-border/40">
+            {contentEs.world.cosmicOdysseySubtitle}
+          </span>
         </div>
 
         <p className="text-xs text-text-muted leading-relaxed">
           {contentEs.world.cosmicDesc}
         </p>
 
-        {/* Marcas superadas */}
-        <div className="flex flex-col gap-2 pt-2 border-t border-border/50">
-          <div className="text-[11px] font-bold uppercase text-text-muted">
-            Monumentos Superados:
-          </div>
-          <div className="flex flex-wrap gap-2">
-            {landmarks.passed.map((p) => (
-              <span
-                key={p.id}
-                className="inline-flex items-center gap-1 rounded-theme border border-accent/40 bg-accent/10 px-2.5 py-1 text-xs font-bold text-accent"
-              >
-                ✓ {p.name} ({p.km} km)
-              </span>
-            ))}
-            {landmarks.passed.length === 0 && (
-              <span className="text-xs text-text-muted italic">
-                Aún no has superado monumentos terrestres.
-              </span>
-            )}
+        {/* Visual Graphic Runway */}
+        <div className="relative w-full rounded-xl bg-background p-4 overflow-hidden border border-border/40">
+          {/* SVG Map Lines */}
+          <svg className="absolute inset-0 w-full h-full opacity-35" fill="none" preserveAspectRatio="none" viewBox="0 0 360 160">
+            <path d="M 10 130 C 80 125, 140 85, 230 75 S 310 35, 350 20" stroke="var(--theme-primary)" strokeDasharray="6 6" strokeWidth="3" />
+            <circle cx="40" cy="128" fill="var(--theme-primary)" r="4" />
+            <circle cx="120" cy="100" fill="var(--theme-primary)" r="4" />
+            <circle cx="210" cy="78" fill="var(--theme-accent)" r="4" />
+            <circle cx="340" cy="22" fill="var(--theme-secondary)" r="6" />
+          </svg>
+
+          <div className="relative z-10 flex flex-col gap-4">
+            {/* Milestones Visual Line */}
+            <div className="grid grid-cols-4 gap-1 text-center pt-2">
+              {/* Torre Eiffel */}
+              <div className="flex flex-col items-center">
+                <div className="w-9 h-9 rounded-full bg-surface-high flex items-center justify-center text-lg mb-1 shadow-md border border-border/50">
+                  🗼
+                </div>
+                <span className="text-[10px] font-extrabold text-white truncate w-full">Torre Eiffel</span>
+                <span className="text-[9px] font-bold text-accent">0.3 Km (✓)</span>
+              </div>
+
+              {/* Muralla China */}
+              <div className="flex flex-col items-center">
+                <div className="w-9 h-9 rounded-full bg-surface-high flex items-center justify-center text-lg mb-1 shadow-md border border-border/50">
+                  🧱
+                </div>
+                <span className="text-[10px] font-extrabold text-white truncate w-full">Muralla China</span>
+                <span className="text-[9px] font-bold text-accent">21.1 Km (✓)</span>
+              </div>
+
+              {/* Tu Posicion Actual */}
+              <div className="flex flex-col items-center scale-105">
+                <div className="w-10 h-10 rounded-full bg-primary text-primary-text flex items-center justify-center text-lg mb-1 shadow-lg ring-2 ring-primary animate-bounce">
+                  🐔
+                </div>
+                <span className="text-[10px] font-black text-primary truncate w-full">¡TÚ AQUÍ!</span>
+                <span className="text-[9px] font-black text-primary">{km.toFixed(1)} Km</span>
+              </div>
+
+              {/* La Luna */}
+              <div className="flex flex-col items-center opacity-80">
+                <div className="w-9 h-9 rounded-full bg-surface-high flex items-center justify-center text-lg mb-1 shadow-md border border-border/50">
+                  🌕
+                </div>
+                <span className="text-[10px] font-bold text-text-muted truncate w-full">La Luna</span>
+                <span className="text-[9px] font-bold text-secondary">384,400 Km</span>
+              </div>
+            </div>
+
+            {/* Progress to next crazy milestone */}
+            <div className="bg-surface-high p-3 rounded-xl flex items-center justify-between gap-3 border border-border/40">
+              <div className="flex items-center gap-2 min-w-0">
+                <span className="material-symbols-outlined text-secondary text-[20px]">explore</span>
+                <div className="flex flex-col min-w-0">
+                  <span className="text-xs font-bold text-white truncate">Siguiente meta cósmica:</span>
+                  <span className="text-[10px] font-bold text-secondary truncate">
+                    Cruzar la Fosa de las Marianas (110 Km)
+                  </span>
+                </div>
+              </div>
+              <div className="w-20 bg-background rounded-full h-2 overflow-hidden shrink-0 border border-border/40">
+                <div className="bg-primary h-full rounded-full transition-all duration-500" style={{ width: `${marianasPercent}%` }} />
+              </div>
+            </div>
           </div>
         </div>
+      </div>
 
-        {/* Siguiente Meta Cósmica */}
-        {landmarks.nextGoal && (
-          <div className="mt-2 rounded-theme border border-border bg-surface p-3 flex items-center justify-between">
-            <div>
-              <div className="text-[10px] font-bold text-text-muted uppercase">
-                {contentEs.world.nextGoalTitle}
-              </div>
-              <div className="text-xs font-black text-text-main">
-                {landmarks.nextGoal.name} ({landmarks.nextGoal.km.toLocaleString()} km)
-              </div>
-            </div>
-            <div className="text-right">
-              <span className="text-xs font-bold text-secondary">
-                Faltan {(landmarks.nextGoal.km - km).toLocaleString(undefined, { maximumFractionDigits: 1 })} km
-              </span>
-            </div>
-          </div>
-        )}
-      </Card>
-
-      {/* CTA hacia el Laboratorio Biomecánico */}
+      {/* 3. CTA al Laboratorio Biomecánico */}
       {onGoToLab && (
-        <Button
-          variant="secondary"
-          size="md"
+        <button
+          type="button"
           onClick={onGoToLab}
-          className="w-full justify-center shadow-lg"
+          className="w-full py-4 px-4 rounded-xl bg-primary text-primary-text font-display text-sm font-black shadow-xl hover:brightness-105 active:scale-[0.99] transition-all flex items-center justify-center gap-2 cursor-pointer uppercase tracking-wider"
         >
-          Ir al Laboratorio Biomecánico 🔬 →
-        </Button>
+          <span className="material-symbols-outlined text-[20px]">biotech</span>
+          <span>Ir al Laboratorio Biomecánico</span>
+          <span className="material-symbols-outlined text-[18px]">arrow_forward</span>
+        </button>
       )}
     </div>
   );

@@ -54,7 +54,7 @@ const CORE_PURITY_RULES = {
 };
 
 const FEATURE_ALLOW = [
-  'core', 'config', 'state', 'components',
+  'core', 'config', 'state', 'components', 'assets',
   // Solo su propia feature (misma captura `feature`); otra feature queda prohibida.
   ['features', { feature: '${from.feature}' }],
 ];
@@ -83,6 +83,7 @@ export default tseslint.config(
         { type: 'state', pattern: 'src/state' },
         { type: 'components', pattern: 'src/components' },
         { type: 'features', pattern: 'src/features/*', capture: ['feature'] },
+        { type: 'assets', pattern: 'src/assets' },
         { type: 'app', pattern: 'src/app' },
       ],
     },
@@ -99,9 +100,9 @@ export default tseslint.config(
             { from: 'ports', allow: ['core', 'ports'] },
             { from: 'adapters', allow: ['core', 'ports', 'config', 'adapters'] },
             { from: 'state', allow: ['core', 'ports', 'config', 'state'] },
-            { from: 'components', allow: ['core', 'config', 'state', 'components'] },
+            { from: 'components', allow: ['core', 'config', 'state', 'components', 'assets'] },
             { from: 'features', allow: FEATURE_ALLOW },
-            { from: 'app', allow: ['core', 'config', 'ports', 'adapters', 'state', 'components', 'features', 'app'] },
+            { from: 'app', allow: ['core', 'config', 'ports', 'adapters', 'state', 'components', 'features', 'app', 'assets'] },
           ],
         },
       ],

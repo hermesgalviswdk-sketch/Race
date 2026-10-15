@@ -1,0 +1,6 @@
+[
+  { "id": "farm", "name": "Cruzó la Granja", "km": 5 },
+  { "id": "highway", "name": "Llegó a la Autopista", "km": 35 },
+  { "id": "country", "name": "Cruzó el País Entero", "km": 80 },
+  { "id": "lunar-orbit", "name": "Órbita Lunar Plumífera", "km": 100 }
+]

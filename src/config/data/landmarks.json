@@ -1,0 +1,9 @@
+[
+  { "id": "eiffel", "name": "Torre Eiffel", "km": 0.3, "mode": "threshold" },
+  { "id": "great-wall", "name": "Muralla China", "km": 21.1, "mode": "threshold" },
+  { "id": "everest", "name": "Monte Everest (vertical)", "km": 8.848, "mode": "ratio" },
+  { "id": "channel", "name": "Canal de la Mancha", "km": 33.3, "mode": "ratio" },
+  { "id": "marathon", "name": "Maratón Olímpica", "km": 42.195, "mode": "ratio" },
+  { "id": "mariana", "name": "Fosa de las Marianas", "km": 110, "mode": "goal" },
+  { "id": "moon", "name": "La Luna", "km": 384400, "mode": "goal" }
+]

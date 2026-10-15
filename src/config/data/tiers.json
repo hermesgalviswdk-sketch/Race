@@ -1,0 +1,7 @@
+[
+  { "id": "sleepy-chick", "name": "Pollito Dormilón", "fromKm": 0 },
+  { "id": "barnyard-rooster", "name": "Gallo de Corral", "fromKm": 5 },
+  { "id": "swift-beak", "name": "Pico Veloz", "fromKm": 35 },
+  { "id": "iron-spur", "name": "Espolón de Hierro", "fromKm": 80 },
+  { "id": "supersonic-alpha", "name": "Gallo Alfa Supersónico", "fromKm": 100 }
+]

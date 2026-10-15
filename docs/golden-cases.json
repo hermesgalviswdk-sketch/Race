@@ -1,0 +1,50 @@
+{
+  "$comment": "Casos dorados: valores esperados tomados de las pantallas de Stitch y de la especificación. Los tests del dominio los consumen. No editar sin actualizar docs/spec.md.",
+  "distance": [
+    {
+      "name": "Diseño Paddock: 15 cm, 3 veces/día, 6 meses",
+      "input": { "roosterId": "goldie", "spanCm": 15, "frequency": { "mode": "daily", "times": 3 }, "period": "sixMonths" },
+      "expectedKm": 81.0
+    },
+    {
+      "name": "Semanal: 15 cm, 7 veces/semana, 6 meses equivale a 1 por día",
+      "input": { "roosterId": "goldie", "spanCm": 15, "frequency": { "mode": "weekly", "times": 7 }, "period": "sixMonths" },
+      "expectedKm": 27.0
+    },
+    {
+      "name": "Un mes, 10 cm, 2 veces/día",
+      "input": { "roosterId": "shadow", "spanCm": 10, "frequency": { "mode": "daily", "times": 2 }, "period": "month" },
+      "expectedKm": 6.0
+    },
+    {
+      "name": "Un año, 30 cm, 1 vez/día",
+      "input": { "roosterId": "blaze", "spanCm": 30, "frequency": { "mode": "daily", "times": 1 }, "period": "year" },
+      "expectedKm": 109.5
+    },
+    {
+      "name": "Toda la vida: edades 16 a 23 = 7 años, 15 cm, 1 vez/día",
+      "input": { "roosterId": "goldie", "spanCm": 15, "frequency": { "mode": "daily", "times": 1 }, "period": "lifetime", "lifetimeRange": { "fromAge": 16, "toAge": 23 } },
+      "expectedKm": 383.25
+    },
+    {
+      "name": "Sin sesiones da cero",
+      "input": { "roosterId": "goldie", "spanCm": 15, "frequency": { "mode": "daily", "times": 0 }, "period": "year" },
+      "expectedKm": 0
+    }
+  ],
+  "milestones": [
+    { "km": 83.2, "unlocked": ["farm", "highway", "country"], "locked": ["lunar-orbit"], "missingForNext": 16.8 },
+    { "km": 0, "unlocked": [], "locked": ["farm", "highway", "country", "lunar-orbit"], "missingForNext": 5.0 },
+    { "km": 100, "unlocked": ["farm", "highway", "country", "lunar-orbit"], "locked": [], "missingForNext": null }
+  ],
+  "landmarks": [
+    {
+      "km": 83.2,
+      "everestTimes": 9.4,
+      "channelTimes": 2.5,
+      "marathonTimes": 1.97,
+      "passed": ["eiffel", "great-wall"],
+      "nextGoal": "mariana"
+    }
+  ]
+}

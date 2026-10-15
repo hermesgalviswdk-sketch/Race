@@ -4,7 +4,11 @@ import { contentEs } from '@/config/content/es';
 import { Badge } from '@/components/ui/Badge';
 import { UserProfileSwitcher } from '@/components/user/UserProfileSwitcher';
 
-export function Header() {
+export interface HeaderProps {
+  onOpenSettings?: () => void;
+}
+
+export function Header({ onOpenSettings }: HeaderProps = {}) {
   const activeProfile = useRaceStore(selectActiveProfile);
 
   return (
@@ -23,7 +27,7 @@ export function Header() {
         </div>
       </div>
 
-      {/* Lado derecho: Monedas y Selector de Usuario */}
+      {/* Lado derecho: Monedas, Selector de Usuario y Ajustes */}
       <div className="flex items-center gap-2.5">
         {/* Monedas */}
         <div className="flex items-center gap-1 rounded-theme border border-border bg-surface px-2.5 py-1 text-xs font-bold text-primary">
@@ -33,6 +37,18 @@ export function Header() {
 
         {/* Selector de Perfil */}
         <UserProfileSwitcher />
+
+        {/* Botón de Ajustes */}
+        {onOpenSettings && (
+          <button
+            type="button"
+            onClick={onOpenSettings}
+            className="flex h-7 w-7 items-center justify-center rounded-theme border border-border bg-surface text-xs hover:border-primary/50 cursor-pointer transition-colors"
+            title="Ajustes"
+          >
+            ⚙️
+          </button>
+        )}
       </div>
     </header>
   );

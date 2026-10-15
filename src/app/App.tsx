@@ -11,6 +11,7 @@ import { TrackScreen } from '@/features/track/TrackScreen';
 import { WorldComparisonScreen } from '@/features/world/WorldComparisonScreen';
 import { BiomechanicsLabScreen } from '@/features/lab/BiomechanicsLabScreen';
 import { ShareChallengeScreen } from '@/features/share/ShareChallengeScreen';
+import { SettingsScreen } from '@/features/settings/SettingsScreen';
 import { parseChallengeFromUrl, type ChallengeData } from '@/features/share/challengeLink';
 import type { RankingResult } from '@/core/models/ranking.model';
 
@@ -24,6 +25,7 @@ export function App() {
 
   const [activeTab, setActiveTab] = useState<TabId>('paddock');
   const [rankingData, setRankingData] = useState<RankingResult | null>(null);
+  const [isSettingsOpen, setIsSettingsOpen] = useState(false);
 
   // Inicialización perezosa sin setState sincrónico en efecto
   const [incomingChallenge, setIncomingChallenge] = useState<ChallengeData | null>(() => {
@@ -83,42 +85,48 @@ export function App() {
       )}
 
       {/* Header superior persistente */}
-      <Header />
+      <Header onOpenSettings={() => setIsSettingsOpen(true)} />
 
-      {/* Contenido principal según la pestaña activa */}
+      {/* Contenido principal: Ajustes si está abierto, o la pestaña activa */}
       <main className="flex-1">
-        {activeTab === 'paddock' && (
-          <PaddockScreen onStartRace={() => setActiveTab('track')} />
-        )}
+        {isSettingsOpen ? (
+          <SettingsScreen onClose={() => setIsSettingsOpen(false)} />
+        ) : (
+          <>
+            {activeTab === 'paddock' && (
+              <PaddockScreen onStartRace={() => setActiveTab('track')} />
+            )}
 
-        {activeTab === 'track' && (
-          <TrackScreen
-            onBackToPaddock={() => setActiveTab('paddock')}
-            onGoToWorld={() => setActiveTab('world')}
-          />
-        )}
+            {activeTab === 'track' && (
+              <TrackScreen
+                onBackToPaddock={() => setActiveTab('paddock')}
+                onGoToWorld={() => setActiveTab('world')}
+              />
+            )}
 
-        {activeTab === 'world' && (
-          <WorldComparisonScreen
-            onBackToTrack={() => setActiveTab('track')}
-            onGoToLab={() => setActiveTab('lab')}
-          />
-        )}
+            {activeTab === 'world' && (
+              <WorldComparisonScreen
+                onBackToTrack={() => setActiveTab('track')}
+                onGoToLab={() => setActiveTab('lab')}
+              />
+            )}
 
-        {activeTab === 'lab' && (
-          <BiomechanicsLabScreen
-            onBackToTrack={() => setActiveTab('track')}
-            onApplyMutation={() => setActiveTab('track')}
-          />
-        )}
+            {activeTab === 'lab' && (
+              <BiomechanicsLabScreen
+                onBackToTrack={() => setActiveTab('track')}
+                onApplyMutation={() => setActiveTab('track')}
+              />
+            )}
 
-        {activeTab === 'share' && (
-          <ShareChallengeScreen
-            onBackToPaddock={() => setActiveTab('paddock')}
-            rankingData={rankingData}
-            onShare={(payload) => container.shareService.share(payload)}
-            onCopyLink={(text) => container.shareService.copyToClipboard(text)}
-          />
+            {activeTab === 'share' && (
+              <ShareChallengeScreen
+                onBackToPaddock={() => setActiveTab('paddock')}
+                rankingData={rankingData}
+                onShare={(payload) => container.shareService.share(payload)}
+                onCopyLink={(text) => container.shareService.copyToClipboard(text)}
+              />
+            )}
+          </>
         )}
       </main>
 

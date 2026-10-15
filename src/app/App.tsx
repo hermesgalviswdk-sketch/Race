@@ -1,57 +1,123 @@
 import { useEffect, useState } from 'react';
-import { formulaConfig } from '@/config/formula.config';
-import { getFormula } from '@/core/formulas/registry';
-import { contentEs } from '@/config/content/es';
-import { availableThemes, defaultTheme } from '@/config/themes';
+import { useRaceStore } from '@/state/store';
+import { container } from '@/app/container';
+import { getThemeById } from '@/config/themes';
 import { applyThemeToDom } from './themeManager';
-import type { RaceInput } from '@/core/models/race.model';
-import type { ThemeTokens } from '@/core/models/theme.model';
-
-const demoInput: RaceInput = {
-  roosterId: 'goldie',
-  spanCm: 15,
-  frequency: { mode: 'daily', times: 3 },
-  period: 'sixMonths',
-};
+import { Header } from '@/components/layout/Header';
+import { BottomNavigation, type TabId } from '@/components/layout/BottomNavigation';
+import { PaddockScreen } from '@/features/paddock/PaddockScreen';
+import { TrackScreen } from '@/features/track/TrackScreen';
+import { Card } from '@/components/ui/Card';
+import { Button } from '@/components/ui/Button';
 
 export function App() {
-  const [currentTheme, setCurrentTheme] = useState<ThemeTokens>(defaultTheme);
-  const { km } = getFormula(formulaConfig.activeFormula).compute(demoInput, formulaConfig.params);
+  const isHydrated = useRaceStore((s) => s.isHydrated);
+  const hydrateUsers = useRaceStore((s) => s.hydrateUsers);
+  const themeId = useRaceStore((s) => s.themeId);
+  const [activeTab, setActiveTab] = useState<TabId>('paddock');
 
+  // 1. Hidratación inicial desde el repositorio desacoplado
   useEffect(() => {
-    applyThemeToDom(currentTheme);
-  }, [currentTheme]);
+    hydrateUsers(container.userRepository);
+  }, [hydrateUsers]);
 
-  const cycleTheme = () => {
-    const currentIndex = availableThemes.findIndex((t) => t.id === currentTheme.id);
-    const nextTheme = availableThemes[(currentIndex + 1) % availableThemes.length]!;
-    setCurrentTheme(nextTheme);
-  };
+  // 2. Aplicar el tema activo al DOM cuando cambie
+  useEffect(() => {
+    const theme = getThemeById(themeId);
+    applyThemeToDom(theme);
+  }, [themeId]);
+
+  // Pantalla de carga mientras se hidrata el almacenamiento
+  if (!isHydrated) {
+    return (
+      <main className="flex h-full w-full flex-col items-center justify-center gap-3 bg-background text-text-main">
+        <div className="h-10 w-10 animate-spin rounded-full border-4 border-primary border-t-transparent" />
+        <p className="text-sm font-semibold tracking-wide text-text-muted">Cargando telemetría del gallinero...</p>
+      </main>
+    );
+  }
 
   return (
-    <main className="flex h-full flex-col items-center justify-center gap-4 bg-background p-6 text-text-main">
-      <div className="w-full max-w-md rounded-theme border border-border bg-surface p-6 shadow-xl">
-        <div className="mb-2 flex items-center justify-between">
-          <span className="text-xs font-bold tracking-wider text-accent uppercase">{contentEs.app.seasonTag}</span>
-          <span className="rounded-full bg-surface-high px-2 py-0.5 text-xs text-text-muted">{contentEs.app.derbyTag}</span>
-        </div>
+    <div className="flex min-h-screen w-full flex-col bg-background text-text-main">
+      {/* Header superior persistente */}
+      <Header />
 
-        <h1 className="text-2xl font-extrabold text-primary">{contentEs.app.title}</h1>
-        <p className="mt-1 text-sm text-text-muted">{contentEs.paddock.subheadline}</p>
+      {/* Contenido principal según la pestaña activa */}
+      <main className="flex-1">
+        {activeTab === 'paddock' && (
+          <PaddockScreen onStartRace={() => setActiveTab('track')} />
+        )}
 
-        <div className="my-6 rounded-theme bg-surface-high p-4 text-center">
-          <div className="text-xs text-text-muted uppercase">{contentEs.track.odometerTitle}</div>
-          <div className="text-4xl font-black text-primary">{km.toFixed(1)} <span className="text-lg">{contentEs.track.kmSuffix}</span></div>
-          <div className="mt-1 text-xs text-secondary font-medium">{contentEs.track.burningTireTag}</div>
-        </div>
+        {activeTab === 'track' && (
+          <TrackScreen
+            onBackToPaddock={() => setActiveTab('paddock')}
+            onGoToWorld={() => setActiveTab('world')}
+          />
+        )}
 
-        <button
-          onClick={cycleTheme}
-          className="w-full rounded-theme bg-primary px-4 py-3 text-sm font-bold text-primary-text transition-transform active:scale-95"
-        >
-          Alternar Tema ({currentTheme.name})
-        </button>
-      </div>
-    </main>
+        {activeTab === 'world' && (
+          <div className="mx-auto flex w-full max-w-lg flex-col gap-4 p-4 text-center">
+            <Card className="p-8">
+              <span className="text-4xl">🌍</span>
+              <h2 className="mt-2 text-xl font-black text-primary">Comparación Mundial</h2>
+              <p className="mt-1 text-xs text-text-muted">
+                Este módulo se implementa en la Fase 10 con las comparativas contra el Everest, la Muralla China y la Luna.
+              </p>
+              <Button
+                variant="primary"
+                size="sm"
+                onClick={() => setActiveTab('track')}
+                className="mt-4"
+              >
+                ← Volver a Pista
+              </Button>
+            </Card>
+          </div>
+        )}
+
+        {activeTab === 'lab' && (
+          <div className="mx-auto flex w-full max-w-lg flex-col gap-4 p-4 text-center">
+            <Card className="p-8">
+              <span className="text-4xl">🔬</span>
+              <h2 className="mt-2 text-xl font-black text-secondary">Laboratorio Biomecánico</h2>
+              <p className="mt-1 text-xs text-text-muted">
+                Simulador What-if a 1, 2, 5 y 10 años disponible en la Fase 10.
+              </p>
+              <Button
+                variant="primary"
+                size="sm"
+                onClick={() => setActiveTab('paddock')}
+                className="mt-4"
+              >
+                ← Ir a Paddock
+              </Button>
+            </Card>
+          </div>
+        )}
+
+        {activeTab === 'share' && (
+          <div className="mx-auto flex w-full max-w-lg flex-col gap-4 p-4 text-center">
+            <Card className="p-8">
+              <span className="text-4xl">🏆</span>
+              <h2 className="mt-2 text-xl font-black text-accent">Tarjeta Oficial y Retos</h2>
+              <p className="mt-1 text-xs text-text-muted">
+                Módulo para compartir tarjeta de carrera y enlaces de reto (?reto=...) en la Fase 12.
+              </p>
+              <Button
+                variant="primary"
+                size="sm"
+                onClick={() => setActiveTab('paddock')}
+                className="mt-4"
+              >
+                ← Ir a Paddock
+              </Button>
+            </Card>
+          </div>
+        )}
+      </main>
+
+      {/* Navegación inferior persistente */}
+      <BottomNavigation activeTab={activeTab} onTabChange={setActiveTab} />
+    </div>
   );
 }

@@ -7,18 +7,20 @@ export interface UserSlice {
   profiles: UserProfile[];
   activeProfileId: string | null;
   isHydrated: boolean;
+  repo: IUserRepository | null;
 
   hydrateUsers: (repo: IUserRepository) => Promise<void>;
-  switchProfile: (id: string, repo: IUserRepository) => Promise<void>;
-  createProfile: (name: string, avatarEmoji: string, repo: IUserRepository) => Promise<UserProfile>;
-  deleteProfile: (id: string, repo: IUserRepository) => Promise<void>;
-  updateCurrentProfile: (updater: (prev: UserProfile) => UserProfile, repo: IUserRepository) => Promise<void>;
+  switchProfile: (id: string, repo?: IUserRepository) => Promise<void>;
+  createProfile: (name: string, avatarEmoji: string, repo?: IUserRepository) => Promise<UserProfile>;
+  deleteProfile: (id: string, repo?: IUserRepository) => Promise<void>;
+  updateCurrentProfile: (updater: (prev: UserProfile) => UserProfile, repo?: IUserRepository) => Promise<void>;
 }
 
 export const createUserSlice: StateCreator<UserSlice, [], [], UserSlice> = (set, get) => ({
   profiles: [],
   activeProfileId: null,
   isHydrated: false,
+  repo: null,
 
   hydrateUsers: async (repo: IUserRepository) => {
     const profiles = await repo.getAllProfiles();
@@ -28,7 +30,7 @@ export const createUserSlice: StateCreator<UserSlice, [], [], UserSlice> = (set,
       const defaultProf = createDefaultProfile();
       await repo.saveProfile(defaultProf);
       await repo.setActiveProfileId(defaultProf.id);
-      set({ profiles: [defaultProf], activeProfileId: defaultProf.id, isHydrated: true });
+      set({ profiles: [defaultProf], activeProfileId: defaultProf.id, isHydrated: true, repo });
       return;
     }
 
@@ -37,26 +39,30 @@ export const createUserSlice: StateCreator<UserSlice, [], [], UserSlice> = (set,
       await repo.setActiveProfileId(activeId);
     }
 
-    set({ profiles, activeProfileId: activeId, isHydrated: true });
+    set({ profiles, activeProfileId: activeId, isHydrated: true, repo });
   },
 
-  switchProfile: async (id: string, repo: IUserRepository) => {
+  switchProfile: async (id: string, repo?: IUserRepository) => {
+    const activeRepo = repo ?? get().repo;
     const { profiles } = get();
     if (profiles.some((p) => p.id === id)) {
-      await repo.setActiveProfileId(id);
+      if (activeRepo) await activeRepo.setActiveProfileId(id);
       set({ activeProfileId: id });
     }
   },
 
-  createProfile: async (name: string, avatarEmoji: string, repo: IUserRepository) => {
+  createProfile: async (name: string, avatarEmoji: string, repo?: IUserRepository) => {
+    const activeRepo = repo ?? get().repo;
     const id = `user-${Date.now()}`;
     const newProfile: UserProfile = {
       ...createDefaultProfile(id, name),
       avatarEmoji,
     };
 
-    await repo.saveProfile(newProfile);
-    await repo.setActiveProfileId(newProfile.id);
+    if (activeRepo) {
+      await activeRepo.saveProfile(newProfile);
+      await activeRepo.setActiveProfileId(newProfile.id);
+    }
 
     set((state) => ({
       profiles: [...state.profiles, newProfile],
@@ -66,31 +72,37 @@ export const createUserSlice: StateCreator<UserSlice, [], [], UserSlice> = (set,
     return newProfile;
   },
 
-  deleteProfile: async (id: string, repo: IUserRepository) => {
+  deleteProfile: async (id: string, repo?: IUserRepository) => {
+    const activeRepo = repo ?? get().repo;
     const { profiles, activeProfileId } = get();
     if (profiles.length <= 1) {
-      // No permitimos borrar el último perfil
       return;
     }
 
-    await repo.deleteProfile(id);
+    if (activeRepo) {
+      await activeRepo.deleteProfile(id);
+    }
+
     const remaining = profiles.filter((p) => p.id !== id);
     const nextActive = activeProfileId === id ? remaining[0]!.id : activeProfileId;
 
-    if (nextActive) {
-      await repo.setActiveProfileId(nextActive);
+    if (nextActive && activeRepo) {
+      await activeRepo.setActiveProfileId(nextActive);
     }
 
     set({ profiles: remaining, activeProfileId: nextActive });
   },
 
   updateCurrentProfile: async (updater, repo) => {
+    const activeRepo = repo ?? get().repo;
     const { profiles, activeProfileId } = get();
     const current = profiles.find((p) => p.id === activeProfileId);
     if (!current) return;
 
     const updated = updater(current);
-    await repo.saveProfile(updated);
+    if (activeRepo) {
+      await activeRepo.saveProfile(updated);
+    }
 
     set({
       profiles: profiles.map((p) => (p.id === updated.id ? updated : p)),

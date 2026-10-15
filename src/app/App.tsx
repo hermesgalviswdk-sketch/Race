@@ -7,6 +7,8 @@ import { Header } from '@/components/layout/Header';
 import { BottomNavigation, type TabId } from '@/components/layout/BottomNavigation';
 import { PaddockScreen } from '@/features/paddock/PaddockScreen';
 import { TrackScreen } from '@/features/track/TrackScreen';
+import { WorldComparisonScreen } from '@/features/world/WorldComparisonScreen';
+import { BiomechanicsLabScreen } from '@/features/lab/BiomechanicsLabScreen';
 import { Card } from '@/components/ui/Card';
 import { Button } from '@/components/ui/Button';
 
@@ -56,43 +58,17 @@ export function App() {
         )}
 
         {activeTab === 'world' && (
-          <div className="mx-auto flex w-full max-w-lg flex-col gap-4 p-4 text-center">
-            <Card className="p-8">
-              <span className="text-4xl">🌍</span>
-              <h2 className="mt-2 text-xl font-black text-primary">Comparación Mundial</h2>
-              <p className="mt-1 text-xs text-text-muted">
-                Este módulo se implementa en la Fase 10 con las comparativas contra el Everest, la Muralla China y la Luna.
-              </p>
-              <Button
-                variant="primary"
-                size="sm"
-                onClick={() => setActiveTab('track')}
-                className="mt-4"
-              >
-                ← Volver a Pista
-              </Button>
-            </Card>
-          </div>
+          <WorldComparisonScreen
+            onBackToTrack={() => setActiveTab('track')}
+            onGoToLab={() => setActiveTab('lab')}
+          />
         )}
 
         {activeTab === 'lab' && (
-          <div className="mx-auto flex w-full max-w-lg flex-col gap-4 p-4 text-center">
-            <Card className="p-8">
-              <span className="text-4xl">🔬</span>
-              <h2 className="mt-2 text-xl font-black text-secondary">Laboratorio Biomecánico</h2>
-              <p className="mt-1 text-xs text-text-muted">
-                Simulador What-if a 1, 2, 5 y 10 años disponible en la Fase 10.
-              </p>
-              <Button
-                variant="primary"
-                size="sm"
-                onClick={() => setActiveTab('paddock')}
-                className="mt-4"
-              >
-                ← Ir a Paddock
-              </Button>
-            </Card>
-          </div>
+          <BiomechanicsLabScreen
+            onBackToTrack={() => setActiveTab('track')}
+            onApplyMutation={() => setActiveTab('track')}
+          />
         )}
 
         {activeTab === 'share' && (

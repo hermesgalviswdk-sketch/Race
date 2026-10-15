@@ -1,0 +1,26 @@
+[
+  {
+    "id": "shadow",
+    "name": "Shadow Sombra",
+    "tag": "VELOZ",
+    "description": "Oscuro, sigiloso y misterioso. Zarpazo nocturno de pura aceleración.",
+    "avatarEmoji": "🥷🐓",
+    "color": "#7c3aed"
+  },
+  {
+    "id": "goldie",
+    "name": "Goldie Rey",
+    "tag": "FAVORITO",
+    "description": "Plumaje áureo de pura raza. Corona de corral indiscutida y porte legendario.",
+    "avatarEmoji": "👑🐓",
+    "color": "#fde400"
+  },
+  {
+    "id": "blaze",
+    "name": "Blaze Sónico",
+    "tag": "TURBO",
+    "description": "Alas aerodinámicas de nieve y turbinas de viento supersónicas.",
+    "avatarEmoji": "🚀🐓",
+    "color": "#ff5625"
+  }
+]

@@ -23,6 +23,16 @@ export const landmarkSchema = z.object({
   mode: z.enum(['threshold', 'ratio', 'goal']),
 });
 
+export const roosterSchema = z.object({
+  id: z.enum(['shadow', 'goldie', 'blaze']),
+  name: z.string().min(1),
+  tag: z.string().min(1),
+  description: z.string().min(1),
+  avatarEmoji: z.string().min(1),
+  color: z.string().min(1),
+});
+
+export const roostersSchema = z.array(roosterSchema).min(1);
 export const milestonesSchema = z.array(milestoneSchema).min(1);
 export const tiersSchema = z.array(tierSchema).min(1);
 export const landmarksSchema = z.array(landmarkSchema).min(1);

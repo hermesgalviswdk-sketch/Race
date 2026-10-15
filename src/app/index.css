@@ -1,8 +1,40 @@
 @import 'tailwindcss';
 
+@theme {
+  --color-background: var(--theme-bg);
+  --color-surface: var(--theme-surface);
+  --color-surface-high: var(--theme-surface-high);
+  --color-border: var(--theme-border);
+  --color-primary: var(--theme-primary);
+  --color-primary-text: var(--theme-primary-text);
+  --color-secondary: var(--theme-secondary);
+  --color-accent: var(--theme-accent);
+  --color-text-main: var(--theme-text-main);
+  --color-text-muted: var(--theme-text-muted);
+  --radius-theme: var(--theme-radius);
+}
+
+:root {
+  /* Valores predeterminados para evitar FOUC antes de hidratar el tema */
+  --theme-bg: #0e1324;
+  --theme-surface: #1a1f30;
+  --theme-surface-high: #24293b;
+  --theme-border: #2e354b;
+  --theme-primary: #fde400;
+  --theme-primary-text: #000000;
+  --theme-secondary: #ff5625;
+  --theme-accent: #52ffac;
+  --theme-text-main: #dde1fa;
+  --theme-text-muted: #8b93b0;
+  --theme-radius: 16px;
+}
+
 html,
 body,
 #root {
   height: 100%;
   margin: 0;
+  background-color: var(--theme-bg);
+  color: var(--theme-text-main);
+  font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
 }

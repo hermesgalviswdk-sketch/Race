@@ -14,7 +14,7 @@ export class SimulatedRankingProvider implements IRankingProvider {
     // 81 km -> Percentil 12 (Top 12%)
     // 200 km -> Percentil 2 (Top 2%)
     const clampedKm = Math.max(0.1, userKm);
-    const scoreFactor = Math.min(0.99, Math.max(0.01, 1 - Math.log10(clampedKm * 1.5 + 1) / 3));
+    const scoreFactor = Math.min(0.99, Math.max(0.01, 1 - Math.log10(clampedKm * 1.5 + 1) / 2.45));
     const percentile = Math.max(1, Math.round(scoreFactor * 100));
     const userRank = Math.max(1, Math.round((percentile / 100) * this.totalRacers));
 
